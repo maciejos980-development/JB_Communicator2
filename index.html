@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WIREFRAME // PRIVATE COMMUNICATOR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --wf-green: #00ff41;
+      --wf-green-dim: #008f24;
+      --wf-green-dark: #002b0b;
+      --wf-bg: #020502;
+      --wf-red: #ff3131;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--wf-bg);
+      color: var(--wf-green);
+      font-family: 'Courier New', Courier, monospace;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 65, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 65, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Subtle CRT scanline overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.25) 3px,
+        rgba(0, 0, 0, 0.25) 4px
+      );
+      z-index: 9999;
+    }
+
+    .wf-box {
+      border: 2px solid var(--wf-green);
+      background-color: rgba(2, 10, 2, 0.92);
+      box-shadow: 0 0 12px rgba(0, 255, 65, 0.18), inset 0 0 8px rgba(0, 255, 65, 0.08);
+    }
+
+    .wf-btn {
+      border: 2px solid var(--wf-green);
+      background-color: rgba(0, 30, 8, 0.85);
+      color: var(--wf-green);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .wf-btn:hover {
+      background-color: var(--wf-green);
+      color: #020502;
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+    }
+
+    .wf-btn:active {
+      transform: scale(0.98);
+    }
+
+    .wf-btn-danger {
+      border: 2px solid var(--wf-red);
+      background-color: rgba(45, 0, 0, 0.85);
+      color: var(--wf-red);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .wf-btn-danger:hover {
+      background-color: var(--wf-red);
+      color: #020502;
+      box-shadow: 0 0 15px rgba(255, 49, 49, 0.6);
+    }
+
+    .wf-input {
+      border: 2px solid var(--wf-green);
+      background-color: #010801;
+      color: var(--wf-green);
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .wf-input:focus {
+      box-shadow: 0 0 12px rgba(0, 255, 65, 0.45);
+    }
+
+    .wf-input::placeholder {
+      color: rgba(0, 255, 65, 0.35);
+    }
+
+    /* Large wide YouTube-logo-proportioned borderless Home button */
+    #home-btn {
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    #home-btn:hover {
+      transform: scale(1.03);
+      filter: drop-shadow(0 0 12px rgba(0, 255, 65, 0.6));
+    }
+
+    #home-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 8-digit OTP style boxes */
+    .code-digit {
+      width: 2.6rem;
+      height: 3.3rem;
+      border: 2px solid var(--wf-green);
+      border-radius: 10px;
+      background: #010801;
+      color: var(--wf-green);
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .code-digit {
+        width: 3.2rem;
+        height: 4rem;
+        font-size: 1.8rem;
+      }
+    }
+
+    .code-digit:focus {
+      box-shadow: 0 0 14px rgba(0, 255, 65, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .code-digit.error {
+      border-color: var(--wf-red);
+      color: var(--wf-red);
+      box-shadow: 0 0 12px rgba(255, 49, 49, 0.55);
+    }
+
+    /* Hexagon Emoji button */
+    .hex-btn {
+      width: 38px;
+      height: 34px;
+      background: var(--wf-green);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .hex-btn-inner {
+      width: 34px;
+      height: 30px;
+      background: #020802;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--wf-green);
+      font-size: 1rem;
+    }
+
+    .hex-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* Speaking glow ring in Voice Chat */
+    .speaking-ring {
+      border-color: #7dff9b !important;
+      box-shadow: 0 0 22px rgba(0, 255, 65, 0.85), inset 0 0 12px rgba(0, 255, 65, 0.35) !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #010601;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--wf-green-dim);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--wf-green);
+    }
+
+    .hidden-screen {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="select-none sm:select-auto">
+
+  <!-- PERSISTENT TOP-LEFT LARGE YOUTUBE-PROPORTION HOME BUTTON -->
+  <button id="home-btn" onclick="resetToHome()" title="Home / Reset"
+    class="fixed top-3 left-3 z-50 w-[250px] h-[100px] sm:w-[340px] sm:h-[135px] flex items-center justify-start overflow-hidden">
+    <img id="home-custom-img" src="assets/home-button.png" alt="Home"
+      class="w-full h-full object-contain object-left"
+      onerror="this.style.display='none'; document.getElementById('home-placeholder').classList.remove('hidden');" />
+    <div id="home-placeholder" class="hidden w-full h-full flex items-center justify-center text-base sm:text-xl font-bold tracking-widest text-[#00ff41]/70">
+      [ HOME ]
+    </div>
+  </button>
+
+  <!-- PERSISTENT TOP-RIGHT LANGUAGE BUTTONS -->
+  <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+    <button id="lang-pl" onclick="setLanguage('pl')" title="Polski"
+      class="wf-btn w-12 h-9 rounded-md flex items-center justify-center p-1 overflow-hidden">
+      <!-- Polish Flag SVG -->
+      <svg viewBox="0 0 64 40" class="w-full h-full rounded-sm">
+        <rect width="64" height="20" y="0" fill="#ffffff" />
+        <rect width="64" height="20" y="20" fill="#dc143c" />
+      </svg>
+    </button>
+    <button id="lang-en" onclick="setLanguage('en')" title="English"
+      class="wf-btn w-12 h-9 rounded-md flex items-center justify-center p-1 overflow-hidden">
+      <!-- USA Flag SVG -->
+      <svg viewBox="0 0 64 40" class="w-full h-full rounded-sm">
+        <rect width="64" height="40" fill="#b22234" />
+        <rect width="64" height="3.08" y="3.08" fill="#ffffff" />
+        <rect width="64" height="3.08" y="9.24" fill="#ffffff" />
+        <rect width="64" height="3.08" y="15.4" fill="#ffffff" />
+        <rect width="64" height="3.08" y="21.56" fill="#ffffff" />
+        <rect width="64" height="3.08" y="27.72" fill="#ffffff" />
+        <rect width="64" height="3.08" y="33.88" fill="#ffffff" />
+        <rect width="26" height="21.5" fill="#3c3b6e" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 1: 8-DIGIT INVITATION CODE GATE
+  ========================================================== -->
+  <section id="screen-invite" class="min-h-screen flex flex-col items-center justify-center px-4 pt-32 sm:pt-36 pb-10">
+    <div class="wf-box rounded-2xl p-6 sm:p-10 max-w-xl w-full flex flex-col items-center text-center">
+      <h1 id="invite-prompt" class="text-lg sm:text-xl font-bold mb-6 tracking-wide">
+        Use the invitation code to enter the site
+      </h1>
+
+      <!-- 8 Separate Smooth-Edged Rectangles -->
+      <div id="code-inputs" class="flex items-center justify-center gap-1.5 sm:gap-2.5 mb-8">
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="0" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="1" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="2" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="3" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="4" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="5" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="6" autocomplete="off" />
+        <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-idx="7" autocomplete="off" />
+      </div>
+
+      <button id="invite-confirm-btn" onclick="verifyInviteCode()"
+        class="wf-btn rounded-full px-10 py-3 text-base sm:text-lg font-bold tracking-wider">
+        Confirm
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: AUTH (MODE SELECT + SKETCH 1 FORM)
+  ========================================================== -->
+  <section id="screen-auth" class="hidden-screen min-h-screen flex flex-col items-center justify-center px-4 pt-32 sm:pt-36 pb-10">
+    <!-- Mode Selector (shown when returning or choosing between Login / Create Account) -->
+    <div id="auth-mode-select" class="wf-box rounded-2xl p-6 sm:p-10 max-w-md w-full flex flex-col items-center gap-4 text-center mb-6">
+      <h2 id="auth-welcome-title" class="text-lg sm:text-xl font-bold mb-2">
+        Access Granted
+      </h2>
+      <button id="btn-choose-login" onclick="switchAuthMode('login')"
+        class="wf-btn rounded-full w-full py-3.5 text-base font-bold tracking-wide">
+        Login
+      </button>
+      <button id="btn-choose-register" onclick="switchAuthMode('register')"
+        class="wf-btn rounded-full w-full py-3.5 text-base font-bold tracking-wide">
+        Create A New Account
+      </button>
+    </div>
+
+    <!-- Sketch 1 Form (PFP + Username + Password + Confirmation Button) -->
+    <div id="auth-form-card" class="hidden-screen wf-box rounded-2xl p-6 sm:p-10 max-w-lg w-full flex flex-col items-center">
+      <!-- Top PFP Picker Row (matches Sketch 1) -->
+      <div id="pfp-section" class="flex flex-col sm:flex-row items-center gap-4 mb-6">
+        <div onclick="document.getElementById('pfp-file-input').click()"
+          class="wf-btn w-28 h-28 rounded-2xl flex items-center justify-center overflow-hidden relative group shrink-0">
+          <img id="pfp-preview" src="" alt="" class="hidden w-full h-full object-cover" />
+          <!-- Wireframe User Silhouette -->
+          <svg id="pfp-default-icon" viewBox="0 0 100 100" class="w-20 h-20 stroke-current fill-none" stroke-width="4">
+            <circle cx="50" cy="36" r="16" />
+            <path d="M22 86 C22 64, 78 64, 78 86" />
+          </svg>
+        </div>
+        <input type="file" id="pfp-file-input" accept="image/*" class="hidden" onchange="handlePfpUpload(event)" />
+        <p id="pfp-helper-text" class="text-xs sm:text-sm max-w-[210px] text-center sm:text-left leading-relaxed opacity-90">
+          PFP (press on it to open the files to change it.)
+        </p>
+      </div>
+
+      <!-- Username & Password Rounded Pill Inputs -->
+      <div class="w-full max-w-sm flex flex-col gap-3.5 mb-4">
+        <input id="auth-username" type="text" maxlength="24"
+          class="wf-input rounded-full px-6 py-3.5 text-center text-base font-bold"
+          placeholder="username" />
+        <input id="auth-password" type="password" maxlength="48"
+          class="wf-input rounded-full px-6 py-3.5 text-center text-base font-bold"
+          placeholder="password" />
+      </div>
+
+      <!-- Status / Error Message -->
+      <p id="auth-feedback" class="text-xs sm:text-sm text-[#ff3131] font-bold min-h-[1.25rem] mb-3 text-center"></p>
+
+      <!-- Security Disclaimer -->
+      <p id="password-warning-text"
+        class="text-xs text-center border border-[#00ff41]/40 rounded-xl p-3 mb-6 bg-[#001a05]/70 leading-relaxed">
+        WARNING! It is not recommended to use your already existing passwords for this site, because it's a small and private site. The password ISN'T collected and showed to anyone, it's only used for registration.
+      </p>
+
+      <!-- Confirmation Button -->
+      <button id="auth-submit-btn" onclick="submitAuthForm()"
+        class="wf-btn rounded-full w-full max-w-xs py-3.5 text-base sm:text-lg font-bold tracking-wider mb-3">
+        Confirm
+      </button>
+
+      <!-- Switch Mode Link -->
+      <button id="auth-switch-link" onclick="toggleAuthMode()"
+        class="text-xs underline opacity-80 hover:opacity-100 cursor-pointer mt-1">
+        Already have an account? Login
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3 & 4: MAIN COMMUNICATOR (CHATS + VOICE)
+  ========================================================== -->
+  <section id="screen-main" class="hidden-screen min-h-screen flex flex-col md:flex-row pt-32 sm:pt-36 pb-4 px-3 sm:px-6 gap-4">
+
+    <!-- LEFT SIDEBAR: "Chats" + 5 Channels -->
+    <aside class="wf-box rounded-xl w-full md:w-64 shrink-0 flex flex-col p-3.5">
+      <div class="flex items-center justify-between border-b border-[#00ff41]/40 pb-2 mb-3">
+        <span id="sidebar-chats-label" class="text-base font-bold tracking-wider">Chats</span>
+        <span id="current-user-badge" class="text-xs opacity-80 truncate max-w-[120px]"></span>
+      </div>
+
+      <!-- Text Channels -->
+      <div class="flex flex-col gap-1.5 mb-4">
+        <button onclick="selectChannel('main')" id="chan-btn-main"
+          class="channel-btn wf-btn rounded-lg px-3 py-2.5 text-left text-sm font-bold flex items-center justify-between">
+          <span># <span data-chan="main">Main Chat</span></span>
+        </button>
+        <button onclick="selectChannel('memes')" id="chan-btn-memes"
+          class="channel-btn wf-btn rounded-lg px-3 py-2.5 text-left text-sm font-bold flex items-center justify-between">
+          <span># <span data-chan="memes">Memes</span></span>
+        </button>
+        <button onclick="selectChannel('clips')" id="chan-btn-clips"
+          class="channel-btn wf-btn rounded-lg px-3 py-2.5 text-left text-sm font-bold flex items-center justify-between">
+          <span># <span data-chan="clips">Clips &amp; Links</span></span>
+        </button>
+      </div>
+
+      <!-- Voice Channels -->
+      <div class="border-t border-[#00ff41]/40 pt-3 flex flex-col gap-2">
+        <div onclick="joinVoiceChannel('voice1')" id="chan-btn-voice1"
+          class="channel-btn wf-btn rounded-lg px-3 py-2.5 text-left text-sm font-bold cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span>🔊 <span data-chan="voice1">Voice Chat 1</span></span>
+          </div>
+          <div id="voice1-occupants" class="text-[11px] opacity-80 mt-1 pl-5"></div>
+        </div>
+
+        <div onclick="joinVoiceChannel('voice2')" id="chan-btn-voice2"
+          class="channel-btn wf-btn rounded-lg px-3 py-2.5 text-left text-sm font-bold cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span>🔊 <span data-chan="voice2">Voice Chat 2</span></span>
+          </div>
+          <div id="voice2-occupants" class="text-[11px] opacity-80 mt-1 pl-5"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Account Switch / Logout -->
+      <div class="mt-auto pt-4 border-t border-[#00ff41]/30 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 overflow-hidden">
+          <img id="sidebar-user-pfp" src="" alt="" class="w-8 h-8 rounded-lg border border-[#00ff41] object-cover hidden" />
+          <span id="sidebar-username" class="text-xs font-bold truncate"></span>
+        </div>
+        <button id="btn-switch-account" onclick="logoutToAuth()"
+          class="wf-btn rounded-md px-2.5 py-1 text-xs font-bold shrink-0">
+          Switch
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: TEXT VIEW OR VOICE CALL VIEW -->
+    <main class="flex-1 flex flex-col min-h-[72vh] relative">
+
+      <!-- TEXT CHANNEL VIEW (Matches Sketch 2) -->
+      <div id="text-channel-view" class="flex-1 flex flex-col gap-3">
+        <!-- Channel Header -->
+        <div class="wf-box rounded-xl px-4 py-2.5 flex items-center justify-between">
+          <h2 id="active-channel-title" class="text-base sm:text-lg font-bold tracking-wide">
+            # Main Chat
+          </h2>
+          <span id="history-saved-badge" class="text-[11px] opacity-75">
+            History saved locally
+          </span>
+        </div>
+
+        <!-- Messages Window (Your messages on LEFT, Others on RIGHT per Sketch 2) -->
+        <div id="messages-container"
+          class="wf-box rounded-xl flex-1 p-4 overflow-y-auto flex flex-col gap-3 max-h-[56vh] sm:max-h-[60vh]">
+        </div>
+
+        <!-- Bottom Writing Area + Plus Attachments Drawer (Matches Sketch 2) -->
+        <div class="relative flex items-center gap-2.5">
+          <!-- Writing Pill Container -->
+          <div class="wf-box rounded-full flex-1 flex items-center px-3 py-2 gap-2 relative">
+            <!-- Hexagon Emoji Trigger -->
+            <button type="button" onclick="toggleEmojiDrawer()" class="hex-btn" title="Emojis">
+              <div class="hex-btn-inner">☺</div>
+            </button>
+
+            <!-- Text Input -->
+            <input id="message-input" type="text" autocomplete="off"
+              class="bg-transparent border-none outline-none text-[#00ff41] flex-1 text-sm sm:text-base px-2 placeholder-[#00ff41]/40"
+              placeholder="Write a message..."
+              onkeydown="if(event.key === 'Enter') sendMessage()" />
+
+            <!-- Up-Arrow Send Button -->
+            <button type="button" onclick="sendMessage()"
+              class="wf-btn w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg shrink-0"
+              title="Send">
+              ↑
+            </button>
+
+            <!-- Emoji Picker Popup -->
+            <div id="emoji-drawer"
+              class="hidden-screen wf-box rounded-xl p-3 absolute bottom-14 left-2 z-40 grid grid-cols-6 gap-2 w-64">
+            </div>
+          </div>
+
+          <!-- Circular '+' / '-' Attachment Button -->
+          <button id="attach-toggle-btn" type="button" onclick="toggleAttachDrawer()"
+            class="wf-btn w-12 h-12 rounded-full flex items-center justify-center text-2xl font-bold shrink-0">
+            +
+          </button>
+
+          <!-- Attachments Popup Window (Above '+' button per Sketch 2) -->
+          <div id="attach-drawer"
+            class="hidden-screen wf-box rounded-2xl p-3.5 absolute bottom-16 right-0 z-40 w-56 flex flex-col gap-2">
+            <p id="attach-drawer-title" class="text-xs font-bold opacity-80 border-b border-[#00ff41]/30 pb-1">
+              Attachments
+            </p>
+            <button type="button" onclick="document.getElementById('chat-image-input').click()"
+              class="wf-btn rounded-lg px-3 py-2 text-left text-xs font-bold">
+              🖼️ <span id="attach-img-label">Upload Image / GIF</span>
+            </button>
+            <button type="button" onclick="insertQuickGif()"
+              class="wf-btn rounded-lg px-3 py-2 text-left text-xs font-bold">
+              👾 <span id="attach-preset-label">Send Retro Sticker</span>
+            </button>
+            <input type="file" id="chat-image-input" accept="image/*" class="hidden" onchange="handleChatImageUpload(event)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- VOICE CHANNEL VIEW (Matches Sketch 3) -->
+      <div id="voice-channel-view" class="hidden-screen wf-box rounded-2xl flex-1 p-6 flex flex-col justify-between items-center">
+        <div class="w-full flex items-center justify-between border-b border-[#00ff41]/40 pb-3">
+          <h2 id="voice-channel-title" class="text-lg font-bold">🔊 Voice Chat 1</h2>
+          <span id="voice-status-badge" class="text-xs px-2.5 py-1 border border-[#00ff41] rounded-full">
+            MIC READY
+          </span>
+        </div>
+
+        <!-- Callers & Profile Pictures Grid (Sketch 3) -->
+        <div class="my-auto py-8 flex flex-col items-center w-full">
+          <div id="voice-callers-grid" class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 mb-4">
+          </div>
+          <p id="voice-caption-text" class="text-xs sm:text-sm opacity-80 text-center">
+            Callers and their profile pictures. Including you here!
+          </p>
+        </div>
+
+        <!-- Bottom Hang-up Pill + Mute Square (Sketch 3) -->
+        <div class="flex items-center justify-center gap-4 w-full max-w-md pb-2">
+          <button id="hangup-btn" onclick="leaveVoiceChannel()"
+            class="wf-btn-danger rounded-full flex-1 py-3.5 px-6 text-base font-bold tracking-wider">
+            Hang up
+          </button>
+          <button id="mute-btn" onclick="toggleMute()"
+            class="wf-btn rounded-2xl w-24 py-3.5 text-sm font-bold tracking-wide">
+            Mute
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- RIGHT-CLICK / LONG-PRESS MESSAGE CONTEXT MENU -->
+  <div id="msg-context-menu"
+    class="hidden-screen wf-box rounded-xl p-1.5 fixed z-50 w-40 flex flex-col gap-1 shadow-2xl">
+    <button id="ctx-edit-btn" onclick="startEditSelectedMessage()"
+      class="wf-btn rounded-lg px-3 py-2 text-left text-xs font-bold">
+      ✏️ Edit
+    </button>
+    <button id="ctx-delete-btn" onclick="deleteSelectedMessage()"
+      class="wf-btn-danger rounded-lg px-3 py-2 text-left text-xs font-bold">
+      🗑️ Delete
+    </button>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION SCRIPT
+  ========================================================== -->
+  <script>
+    // ==========================================
+    // EASY CONFIGURATION (CHANGE ANYTIME)
+    // ==========================================
+    const APP_CONFIG = {
+      INVITE_CODE: "88322877",
+      HOME_BUTTON_IMAGE: "assets/home-button.png"
+    };
+
+    // ==========================================
+    // TRANSLATIONS (EN / PL)
+    // ==========================================
+    const I18N = {
+      en: {
+        invitePrompt: "Use the invitation code to enter the site",
+        invalidCode: "Invalid Code",
+        confirm: "Confirm",
+        accessGranted: "Access Granted",
+        login: "Login",
+        createAccount: "Create A New Account",
+        pfpHelper: "PFP (press on it to open the files to change it.)",
+        usernamePlaceholder: "username",
+        passwordPlaceholder: "password",
+        passwordWarning: "WARNING! It is not recommended to use your already existing passwords for this site, because it's a small and private site. The password ISN'T collected and showed to anyone, it's only used for registration.",
+        switchToLogin: "Already have an account? Login",
+        switchToRegister: "Need an account? Create A New Account",
+        errEmptyFields: "Enter both username and password.",
+        errUsernameTaken: "That username is already taken.",
+        errInvalidLogin: "Wrong username or password.",
+        chatsLabel: "Chats",
+        switchAccount: "Switch",
+        historySaved: "History saved locally",
+        writePlaceholder: "Write a message...",
+        attachments: "Attachments",
+        uploadImg: "Upload Image / GIF",
+        sendSticker: "Send Retro Sticker",
+        voiceCaption: "Callers and their profile pictures. Including you here!",
+        hangUp: "Hang up",
+        mute: "Mute",
+        unmute: "Unmute",
+        edit: "✏️ Edit",
+        delete: "🗑️ Delete",
+        editedTag: "(edited)",
+        inCall: "In voice:",
+        noOneInCall: "Empty",
+        channels: {
+          main: "Main Chat",
+          memes: "Memes",
+          clips: "Clips & Links",
+          voice1: "Voice Chat 1",
+          voice2: "Voice Chat 2"
+        }
+      },
+      pl: {
+        invitePrompt: "Wpisz kod zaproszenia żeby przejść do strony",
+        invalidCode: "Nieprawidłowy kod",
+        confirm: "Potwierdź",
+        accessGranted: "Dostęp przyznany",
+        login: "Zaloguj się",
+        createAccount: "Utwórz nowe konto",
+        pfpHelper: "Awatar (kliknij, aby otworzyć pliki i go zmienić.)",
+        usernamePlaceholder: "nazwa użytkownika",
+        passwordPlaceholder: "hasło",
+        passwordWarning: "UWAGA! Nie zaleca się używania swoich istniejących haseł na tej stronie, ponieważ jest to mała i prywatna strona. Hasło NIE JEST zbierane ani nikomu pokazywane, służy wyłącznie do rejestracji.",
+        switchToLogin: "Masz już konto? Zaloguj się",
+        switchToRegister: "Nie masz konta? Utwórz nowe",
+        errEmptyFields: "Wpisz nazwę użytkownika i hasło.",
+        errUsernameTaken: "Ta nazwa użytkownika jest już zajęta.",
+        errInvalidLogin: "Nieprawidłowa nazwa użytkownika lub hasło.",
+        chatsLabel: "Czaty",
+        switchAccount: "Zmień",
+        historySaved: "Historia zapisana lokalnie",
+        writePlaceholder: "Napisz wiadomość...",
+        attachments: "Załączniki",
+        uploadImg: "Wyślij obraz / GIF",
+        sendSticker: "Wyślij naklejkę retro",
+        voiceCaption: "Rozmówcy i ich zdjęcia profilowe. W tym Ty!",
+        hangUp: "Rozłącz",
+        mute: "Wycisz",
+        unmute: "Odcisz",
+        edit: "✏️ Edytuj",
+        delete: "🗑️ Usuń",
+        editedTag: "(edytowano)",
+        inCall: "Na kanale:",
+        noOneInCall: "Pusto",
+        channels: {
+          main: "Główny Chat",
+          memes: "Memy",
+          clips: "Klipy i Linki",
+          voice1: "Chat głosowy 1",
+          voice2: "Chat głosowy 2"
+        }
+      }
+    };
+
+    // ==========================================
+    // STATE & LOCAL STORAGE
+    // ==========================================
+    const STORAGE_KEYS = {
+      USERS: "wf_comm_users_v1",
+      MESSAGES: "wf_comm_messages_v1",
+      LANG: "wf_comm_lang_v1"
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || "en";
+    let inviteUnlocked = false;
+    let authMode = "register"; // 'login' or 'register'
+    let currentUser = null;
+    let pendingPfpDataUrl = "";
+    let activeChannel = "main";
+    let activeVoiceChannel = null;
+    let isMuted = false;
+    let localAudioStream = null;
+    let audioContext = null;
+    let micCheckInterval = null;
+    let isSpeaking = false;
+
+    // Context menu / editing state
+    let selectedMessageId = null;
+    let editingMessageId = null;
+    let longPressTimer = null;
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function getMessages() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES));
+        if (stored && typeof stored === "object") return stored;
+      } catch {}
+      return {
+        main: [
+          {
+            id: "seed-1",
+            author: "System",
+            text: "Welcome to the private wireframe communicator.",
+            image: "",
+            timestamp: "00:00",
+            edited: false
+          }
+        ],
+        memes: [],
+        clips: []
+      };
+    }
+
+    function saveMessages(msgs) {
+      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(msgs));
+    }
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("home-custom-img").src = APP_CONFIG.HOME_BUTTON_IMAGE;
+      setupCodeInputs();
+      buildEmojiDrawer();
+      setLanguage(currentLang);
+
+      // Hide context menu on outside click
+      document.addEventListener("click", (e) => {
+        const menu = document.getElementById("msg-context-menu");
+        if (!menu.contains(e.target)) {
+          menu.classList.add("hidden-screen");
+        }
+      });
+    });
+
+    // ==========================================
+    // LANGUAGE SWITCHER
+    // ==========================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      const t = I18N[lang];
+
+      // Highlight active flag button
+      document.getElementById("lang-pl").style.boxShadow =
+        lang === "pl" ? "0 0 14px rgba(0, 255, 65, 0.85)" : "";
+      document.getElementById("lang-en").style.boxShadow =
+        lang === "en" ? "0 0 14px rgba(0, 255, 65, 0.85)" : "";
+
+      // Screen 1
+      const invitePrompt = document.getElementById("invite-prompt");
+      if (invitePrompt.dataset.error === "true") {
+        invitePrompt.textContent = t.invalidCode;
+      } else {
+        invitePrompt.textContent = t.invitePrompt;
+      }
+      document.getElementById("invite-confirm-btn").textContent = t.confirm;
+
+      // Screen 2
+      document.getElementById("auth-welcome-title").textContent = t.accessGranted;
+      document.getElementById("btn-choose-login").textContent = t.login;
+      document.getElementById("btn-choose-register").textContent = t.createAccount;
+      document.getElementById("pfp-helper-text").textContent = t.pfpHelper;
+      document.getElementById("auth-username").placeholder = t.usernamePlaceholder;
+      document.getElementById("auth-password").placeholder = t.passwordPlaceholder;
+      document.getElementById("password-warning-text").textContent = t.passwordWarning;
+      document.getElementById("auth-submit-btn").textContent = t.confirm;
+      updateAuthSwitchLabel();
+
+      // Screen 3 & 4
+      document.getElementById("sidebar-chats-label").textContent = t.chatsLabel;
+      document.getElementById("btn-switch-account").textContent = t.switchAccount;
+      document.getElementById("history-saved-badge").textContent = t.historySaved;
+      document.getElementById("message-input").placeholder = t.writePlaceholder;
+      document.getElementById("attach-drawer-title").textContent = t.attachments;
+      document.getElementById("attach-img-label").textContent = t.uploadImg;
+      document.getElementById("attach-preset-label").textContent = t.sendSticker;
+      document.getElementById("voice-caption-text").textContent = t.voiceCaption;
+      document.getElementById("hangup-btn").textContent = t.hangUp;
+      document.getElementById("mute-btn").textContent = isMuted ? t.unmute : t.mute;
+      document.getElementById("ctx-edit-btn").textContent = t.edit;
+      document.getElementById("ctx-delete-btn").textContent = t.delete;
+
+      // Channel Names
+      document.querySelectorAll("[data-chan]").forEach((el) => {
+        const key = el.dataset.chan;
+        if (t.channels[key]) el.textContent = t.channels[key];
+      });
+
+      if (activeChannel && t.channels[activeChannel]) {
+        document.getElementById("active-channel-title").textContent = "# " + t.channels[activeChannel];
+      }
+      if (activeVoiceChannel && t.channels[activeVoiceChannel]) {
+        document.getElementById("voice-channel-title").textContent = "🔊 " + t.channels[activeVoiceChannel];
+      }
+
+      renderMessages();
+      updateVoiceOccupantsUI();
+    }
+
+    // ==========================================
+    // TOP-LEFT HOME BUTTON RESET
+    // ==========================================
+    function resetToHome() {
+      leaveVoiceChannel();
+      inviteUnlocked = false;
+      currentUser = null;
+      editingMessageId = null;
+
+      // Clear code inputs
+      const digits = document.querySelectorAll(".code-digit");
+      digits.forEach((d) => {
+        d.value = "";
+        d.classList.remove("error");
+      });
+
+      const prompt = document.getElementById("invite-prompt");
+      prompt.dataset.error = "false";
+      prompt.style.color = "";
+      prompt.textContent = I18N[currentLang].invitePrompt;
+
+      showScreen("screen-invite");
+      digits[0].focus();
+    }
+
+    function showScreen(screenId) {
+      ["screen-invite", "screen-auth", "screen-main"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden-screen");
+      });
+      document.getElementById(screenId).classList.remove("hidden-screen");
+    }
+
+    // ==========================================
+    // SCREEN 1: 8-DIGIT INVITATION CODE LOGIC
+    // ==========================================
+    function setupCodeInputs() {
+      const digits = Array.from(document.querySelectorAll(".code-digit"));
+
+      digits.forEach((input, idx) => {
+        input.addEventListener("input", (e) => {
+          clearCodeError();
+          const val = e.target.value.replace(/[^0-9a-zA-Z]/g, "");
+          if (val.length > 1) {
+            for (let i = 0; i < val.length && idx + i < digits.length; i++) {
+              digits[idx + i].value = val[i];
+            }
+            const nextIdx = Math.min(idx + val.length, digits.length - 1);
+            digits[nextIdx].focus();
+            return;
+          }
+          e.target.value = val;
+          if (val && idx < digits.length - 1) {
+            digits[idx + 1].focus();
+          }
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !e.target.value && idx > 0) {
+            digits[idx - 1].focus();
+            digits[idx - 1].value = "";
+          } else if (e.key === "ArrowLeft" && idx > 0) {
+            digits[idx - 1].focus();
+          } else if (e.key === "ArrowRight" && idx < digits.length - 1) {
+            digits[idx + 1].focus();
+          } else if (e.key === "Enter") {
+            verifyInviteCode();
+          }
+        });
+
+        input.addEventListener("paste", (e) => {
+          e.preventDefault();
+          clearCodeError();
+          const pasted = (e.clipboardData || window.clipboardData)
+            .getData("text")
+            .trim()
+            .replace(/\s+/g, "");
+          for (let i = 0; i < pasted.length && idx + i < digits.length; i++) {
+            digits[idx + i].value = pasted[i];
+          }
+          const nextIdx = Math.min(idx + pasted.length, digits.length - 1);
+          digits[nextIdx].focus();
+        });
+      });
+    }
+
+    function clearCodeError() {
+      const prompt = document.getElementById("invite-prompt");
+      if (prompt.dataset.error === "true") {
+        prompt.dataset.error = "false";
+        prompt.style.color = "";
+        prompt.textContent = I18N[currentLang].invitePrompt;
+        document.querySelectorAll(".code-digit").forEach((d) => d.classList.remove("error"));
+      }
+    }
+
+    function verifyInviteCode() {
+      const digits = Array.from(document.querySelectorAll(".code-digit"));
+      const entered = digits.map((d) => d.value).join("");
+
+      if (entered === APP_CONFIG.INVITE_CODE) {
+        inviteUnlocked = true;
+        enterAuthScreen();
+      } else {
+        const prompt = document.getElementById("invite-prompt");
+        prompt.dataset.error = "true";
+        prompt.style.color = "#ff3131";
+        prompt.textContent = I18N[currentLang].invalidCode;
+        digits.forEach((d) => d.classList.add("error"));
+      }
+    }
+
+    // ==========================================
+    // SCREEN 2: ACCOUNT LOGIN & REGISTRATION
+    // ==========================================
+    function enterAuthScreen() {
+      showScreen("screen-auth");
+      const users = getUsers();
+      document.getElementById("auth-feedback").textContent = "";
+      document.getElementById("auth-username").value = "";
+      document.getElementById("auth-password").value = "";
+
+      if (users.length === 0) {
+        document.getElementById("auth-mode-select").classList.add("hidden-screen");
+        switchAuthMode("register");
+      } else {
+        document.getElementById("auth-mode-select").classList.remove("hidden-screen");
+        document.getElementById("auth-form-card").classList.add("hidden-screen");
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("auth-form-card").classList.remove("hidden-screen");
+      document.getElementById("auth-feedback").textContent = "";
+
+      const pfpSection = document.getElementById("pfp-section");
+      const warningText = document.getElementById("password-warning-text");
+
+      if (mode === "register") {
+        pfpSection.classList.remove("hidden-screen");
+        warningText.classList.remove("hidden-screen");
+      } else {
+        pfpSection.classList.add("hidden-screen");
+        warningText.classList.add("hidden-screen");
+      }
+
+      updateAuthSwitchLabel();
+    }
+
+    function toggleAuthMode() {
+      switchAuthMode(authMode === "register" ? "login" : "register");
+    }
+
+    function updateAuthSwitchLabel() {
+      const t = I18N[currentLang];
+      const link = document.getElementById("auth-switch-link");
+      link.textContent = authMode === "register" ? t.switchToLogin : t.switchToRegister;
+    }
+
+    function handlePfpUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingPfpDataUrl = e.target.result;
+        const preview = document.getElementById("pfp-preview");
+        preview.src = pendingPfpDataUrl;
+        preview.classList.remove("hidden");
+        document.getElementById("pfp-default-icon").classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitAuthForm() {
+      const t = I18N[currentLang];
+      const username = document.getElementById("auth-username").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const feedback = document.getElementById("auth-feedback");
+
+      if (!username || !password) {
+        feedback.textContent = t.errEmptyFields;
+        return;
+      }
+
+      const users = getUsers();
+
+      if (authMode === "register") {
+        const exists = users.some((u) => u.username.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          feedback.textContent = t.errUsernameTaken;
+          return;
+        }
+
+        const newUser = {
+          username,
+          password,
+          pfp: pendingPfpDataUrl || ""
+        };
+        users.push(newUser);
+        saveUsers(users);
+        currentUser = newUser;
+        enterMainApp();
+      } else {
+        const matched = users.find(
+          (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+        );
+        if (!matched) {
+          feedback.textContent = t.errInvalidLogin;
+          return;
+        }
+        currentUser = matched;
+        enterMainApp();
+      }
+    }
+
+    function logoutToAuth() {
+      leaveVoiceChannel();
+      currentUser = null;
+      enterAuthScreen();
+    }
+
+    // ==========================================
+    // SCREEN 3: TEXT CHANNELS & MESSAGES
+    // ==========================================
+    function enterMainApp() {
+      showScreen("screen-main");
+      document.getElementById("sidebar-username").textContent = currentUser.username;
+      document.getElementById("current-user-badge").textContent = "@" + currentUser.username;
+
+      const sidebarPfp = document.getElementById("sidebar-user-pfp");
+      if (currentUser.pfp) {
+        sidebarPfp.src = currentUser.pfp;
+        sidebarPfp.classList.remove("hidden");
+      } else {
+        sidebarPfp.classList.add("hidden");
+      }
+
+      selectChannel("main");
+      updateVoiceOccupantsUI();
+    }
+
+    function selectChannel(chanId) {
+      activeChannel = chanId;
+      editingMessageId = null;
+
+      document.getElementById("text-channel-view").classList.remove("hidden-screen");
+      document.getElementById("voice-channel-view").classList.add("hidden-screen");
+
+      document.querySelectorAll(".channel-btn").forEach((btn) => {
+        btn.style.backgroundColor = "";
+        btn.style.color = "";
+      });
+      const activeBtn = document.getElementById("chan-btn-" + chanId);
+      if (activeBtn) {
+        activeBtn.style.backgroundColor = "#00ff41";
+        activeBtn.style.color = "#020502";
+      }
+
+      const t = I18N[currentLang];
+      document.getElementById("active-channel-title").textContent = "# " + t.channels[chanId];
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("messages-container");
+      if (!container) return;
+      const allMsgs = getMessages();
+      const list = allMsgs[activeChannel] || [];
+      const users = getUsers();
+      const t = I18N[currentLang];
+
+      container.innerHTML = "";
+
+      list.forEach((msg) => {
+        const isMe = currentUser && msg.author.toLowerCase() === currentUser.username.toLowerCase();
+        const authorObj = users.find((u) => u.username.toLowerCase() === msg.author.toLowerCase());
+        const pfpUrl = authorObj && authorObj.pfp ? authorObj.pfp : "";
+
+        const row = document.createElement("div");
+        row.className = `flex items-end gap-2.5 w-full ${isMe ? "justify-start" : "justify-end"}`;
+
+        const avatarHtml = pfpUrl
+          ? `<img src="${pfpUrl}" class="w-8 h-8 rounded-lg border border-[#00ff41] object-cover shrink-0" />`
+          : `<div class="w-8 h-8 rounded-lg border border-[#00ff41] flex items-center justify-center text-xs font-bold shrink-0">${msg.author.slice(0, 2).toUpperCase()}</div>`;
+
+        const bubble = document.createElement("div");
+        bubble.className = `wf-box rounded-2xl px-3.5 py-2.5 max-w-[78%] sm:max-w-[65%] cursor-pointer relative ${
+          isMe ? "border-[#00ff41]" : "border-[#00ff41]/60"
+        }`;
+
+        let contentHtml = `
+          <div class="flex items-center justify-between gap-3 mb-1">
+            <span class="text-xs font-bold">${escapeHtml(msg.author)}</span>
+            <span class="text-[10px] opacity-65">${msg.timestamp} ${msg.edited ? t.editedTag : ""}</span>
+          </div>
+        `;
+
+        if (msg.text) {
+          contentHtml += `<p class="text-sm whitespace-pre-wrap break-words select-text">${escapeHtml(msg.text)}</p>`;
+        }
+        if (msg.image) {
+          contentHtml += `<img src="${msg.image}" class="mt-2 max-h-52 rounded-lg border border-[#00ff41]/50 object-contain" />`;
+        }
+
+        bubble.innerHTML = contentHtml;
+
+        bubble.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          openMessageContextMenu(e.clientX, e.clientY, msg.id);
+        });
+
+        bubble.addEventListener("touchstart", (e) => {
+          const touch = e.touches[0];
+          longPressTimer = setTimeout(() => {
+            openMessageContextMenu(touch.clientX, touch.clientY, msg.id);
+          }, 500);
+        });
+
+        bubble.addEventListener("touchend", () => clearTimeout(longPressTimer));
+        bubble.addEventListener("touchmove", () => clearTimeout(longPressTimer));
+
+        if (isMe) {
+          row.appendChild(htmlToElement(avatarHtml));
+          row.appendChild(bubble);
+        } else {
+          row.appendChild(bubble);
+          row.appendChild(htmlToElement(avatarHtml));
+        }
+
+        container.appendChild(row);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("message-input");
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      const allMsgs = getMessages();
+      if (!allMsgs[activeChannel]) allMsgs[activeChannel] = [];
+
+      if (editingMessageId) {
+        const target = allMsgs[activeChannel].find((m) => m.id === editingMessageId);
+        if (target) {
+          target.text = text;
+          target.edited = true;
+        }
+        editingMessageId = null;
+      } else {
+        const now = new Date();
+        const timeStr =
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        allMsgs[activeChannel].push({
+          id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          author: currentUser.username,
+          text,
+          image: "",
+          timestamp: timeStr,
+          edited: false
+        });
+      }
+
+      saveMessages(allMsgs);
+      input.value = "";
+      renderMessages();
+    }
+
+    // ==========================================
+    // CONTEXT MENU: EDIT & PERMANENT DELETE
+    // ==========================================
+    function openMessageContextMenu(x, y, msgId) {
+      selectedMessageId = msgId;
+      const menu = document.getElementById("msg-context-menu");
+      menu.classList.remove("hidden-screen");
+
+      const menuW = 160;
+      const menuH = 95;
+      const posX = Math.min(x, window.innerWidth - menuW - 12);
+      const posY = Math.min(y, window.innerHeight - menuH - 12);
+
+      menu.style.left = Math.max(8, posX) + "px";
+      menu.style.top = Math.max(8, posY) + "px";
+    }
+
+    function startEditSelectedMessage() {
+      const menu = document.getElementById("msg-context-menu");
+      menu.classList.add("hidden-screen");
+      if (!selectedMessageId) return;
+
+      const allMsgs = getMessages();
+      const target = (allMsgs[activeChannel] || []).find((m) => m.id === selectedMessageId);
+      if (!target) return;
+
+      editingMessageId = target.id;
+      const input = document.getElementById("message-input");
+      input.value = target.text;
+      input.focus();
+    }
+
+    function deleteSelectedMessage() {
+      const menu = document.getElementById("msg-context-menu");
+      menu.classList.add("hidden-screen");
+      if (!selectedMessageId) return;
+
+      const allMsgs = getMessages();
+      allMsgs[activeChannel] = (allMsgs[activeChannel] || []).filter((m) => m.id !== selectedMessageId);
+      saveMessages(allMsgs);
+      selectedMessageId = null;
+      renderMessages();
+    }
+
+    // ==========================================
+    // EMOJI DRAWER & '+' / '-' ATTACHMENTS DRAWER
+    // ==========================================
+    function buildEmojiDrawer() {
+      const emojis = [
+        "😀", "😂", "😎", "🔥", "💀", "👾",
+        "👍", "👎", "❤️", "⚡", "🎮", "💻",
+        "👀", "🤔", "😭", "🎉", "🛡️", "🚀"
+      ];
+      const drawer = document.getElementById("emoji-drawer");
+      drawer.innerHTML = "";
+      emojis.forEach((em) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wf-btn rounded-md py-1 text-base flex items-center justify-center";
+        btn.textContent = em;
+        btn.onclick = () => {
+          const input = document.getElementById("message-input");
+          input.value += em;
+          input.focus();
+        };
+        drawer.appendChild(btn);
+      });
+    }
+
+    function toggleEmojiDrawer() {
+      const drawer = document.getElementById("emoji-drawer");
+      drawer.classList.toggle("hidden-screen");
+      const attach = document.getElementById("attach-drawer");
+      if (!attach.classList.contains("hidden-screen")) {
+        toggleAttachDrawer();
+      }
+    }
+
+    function toggleAttachDrawer() {
+      const drawer = document.getElementById("attach-drawer");
+      const btn = document.getElementById("attach-toggle-btn");
+      const isHidden = drawer.classList.contains("hidden-screen");
+
+      if (isHidden) {
+        drawer.classList.remove("hidden-screen");
+        btn.textContent = "-";
+        document.getElementById("emoji-drawer").classList.add("hidden-screen");
+      } else {
+        drawer.classList.add("hidden-screen");
+        btn.textContent = "+";
+      }
+    }
+
+    function handleChatImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const allMsgs = getMessages();
+        if (!allMsgs[activeChannel]) allMsgs[activeChannel] = [];
+        const now = new Date();
+        const timeStr =
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        allMsgs[activeChannel].push({
+          id: "msg-" + Date.now(),
+          author: currentUser.username,
+          text: "",
+          image: e.target.result,
+          timestamp: timeStr,
+          edited: false
+        });
+        saveMessages(allMsgs);
+        renderMessages();
+        toggleAttachDrawer();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function insertQuickGif() {
+      const stickers = [
+        "[ 👾 SYSTEM_ONLINE ]",
+        "[ ⚡ GG_WP ]",
+        "[ 🛡️ ACCESS_VERIFIED ]",
+        "[ 🔥 WIREFRAME_MODE ]"
+      ];
+      const pick = stickers[Math.floor(Math.random() * stickers.length)];
+      const input = document.getElementById("message-input");
+      input.value = (input.value + " " + pick).trim();
+      toggleAttachDrawer();
+      input.focus();
+    }
+
+    // ==========================================
+    // SCREEN 4: VOICE CHANNELS (SKETCH 3)
+    // ==========================================
+    async function joinVoiceChannel(voiceId) {
+      activeVoiceChannel = voiceId;
+      isMuted = false;
+
+      document.querySelectorAll(".channel-btn").forEach((btn) => {
+        btn.style.backgroundColor = "";
+        btn.style.color = "";
+      });
+      const activeBtn = document.getElementById("chan-btn-" + voiceId);
+      if (activeBtn) {
+        activeBtn.style.backgroundColor = "#00ff41";
+        activeBtn.style.color = "#020502";
+      }
+
+      document.getElementById("text-channel-view").classList.add("hidden-screen");
+      document.getElementById("voice-channel-view").classList.remove("hidden-screen");
+
+      const t = I18N[currentLang];
+      document.getElementById("voice-channel-title").textContent = "🔊 " + t.channels[voiceId];
+      document.getElementById("mute-btn").textContent = t.mute;
+
+      updateVoiceOccupantsUI();
+      renderVoiceCallers();
+      await startMicrophoneMonitor();
+    }
+
+    function leaveVoiceChannel() {
+      stopMicrophoneMonitor();
+      activeVoiceChannel = null;
+      isMuted = false;
+      isSpeaking = false;
+      updateVoiceOccupantsUI();
+
+      if (currentUser) {
+        selectChannel(activeChannel || "main");
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (localAudioStream) {
+        localAudioStream.getAudioTracks().forEach((track) => {
+          track.enabled = !isMuted;
+        });
+      }
+      if (isMuted) isSpeaking = false;
+
+      const t = I18N[currentLang];
+      const muteBtn = document.getElementById("mute-btn");
+      muteBtn.textContent = isMuted ? t.unmute : t.mute;
+      muteBtn.style.borderColor = isMuted ? "#ff3131" : "";
+      muteBtn.style.color = isMuted ? "#ff3131" : "";
+
+      renderVoiceCallers();
+    }
+
+    async function startMicrophoneMonitor() {
+      stopMicrophoneMonitor();
+      const badge = document.getElementById("voice-status-badge");
+      try {
+        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        badge.textContent = "MIC LIVE";
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(localAudioStream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        micCheckInterval = setInterval(() => {
+          if (isMuted) {
+            if (isSpeaking) {
+              isSpeaking = false;
+              renderVoiceCallers();
+            }
+            return;
+          }
+          analyser.getByteFrequencyData(dataArray);
+          const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+          const nowSpeaking = avg > 18;
+          if (nowSpeaking !== isSpeaking) {
+            isSpeaking = nowSpeaking;
+            renderVoiceCallers();
+          }
+        }, 120);
+      } catch {
+        badge.textContent = "NO MIC / MUTED";
+      }
+    }
+
+    function stopMicrophoneMonitor() {
+      if (micCheckInterval) {
+        clearInterval(micCheckInterval);
+        micCheckInterval = null;
+      }
+      if (localAudioStream) {
+        localAudioStream.getTracks().forEach((t) => t.stop());
+        localAudioStream = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+    }
+
+    function updateVoiceOccupantsUI() {
+      const t = I18N[currentLang];
+      ["voice1", "voice2"].forEach((vId) => {
+        const el = document.getElementById(vId + "-occupants");
+        if (!el) return;
+        if (activeVoiceChannel === vId && currentUser) {
+          el.textContent = `${t.inCall} ${currentUser.username}`;
+        } else {
+          el.textContent = t.noOneInCall;
+        }
+      });
+    }
+
+    function renderVoiceCallers() {
+      const grid = document.getElementById("voice-callers-grid");
+      if (!grid || !currentUser) return;
+      grid.innerHTML = "";
+
+      const card = document.createElement("div");
+      card.className = "flex flex-col items-center gap-2";
+
+      const box = document.createElement("div");
+      box.className = `wf-box w-28 h-28 sm:w-32 sm:h-32 rounded-2xl flex items-center justify-center overflow-hidden transition-all ${
+        isSpeaking ? "speaking-ring" : ""
+      }`;
+
+      if (currentUser.pfp) {
+        box.innerHTML = `<img src="${currentUser.pfp}" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `
+          <svg viewBox="0 0 100 100" class="w-20 h-20 stroke-current fill-none" stroke-width="4">
+            <circle cx="50" cy="36" r="16" />
+            <path d="M22 86 C22 64, 78 64, 78 86" />
+          </svg>
+        `;
+      }
+
+      const label = document.createElement("span");
+      label.className = "text-xs sm:text-sm font-bold";
+      label.textContent = currentUser.username + (isMuted ? " [MUTED]" : "");
+
+      card.appendChild(box);
+      card.appendChild(label);
+      grid.appendChild(card);
+    }
+
+    // ==========================================
+    // HELPERS
+    // ==========================================
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function htmlToElement(html) {
+      const template = document.createElement("template");
+      template.innerHTML = html.trim();
+      return template.content.firstChild;
+    }
+  </script>
+</body>
+</html>
